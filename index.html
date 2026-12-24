@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>የእኔ ገጽ</title>
+  <style>
+    body {
+      background-color: #f4f1ea;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 10px;
+      font-size: 14px;
+    }
+    h1 { color: #1b5e20; font-size: 24px; }
+    h2 { font-size: 18px; }
+    p { color: #333333; font-size: 14px; }
+    a { color: #1b5e20; font-weight: bold; }
+    input, button {
+      font-size: 14px;
+      padding: 7px;
+      margin: 3px;
+      border-radius: 8px;
+      border: 1px solid #1b5e20;
+    }
+    button {
+      background-color: #1b5e20;
+      color: white;
+    }
+    .about {
+      background-color: white;
+      border-radius: 12px;
+      padding: 10px;
+      margin: 15px auto 0;
+      max-width: 320px;
+    }
+    .photo {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <h1>ሰላም!</h1>
+  <p>ይህ የመጀመሪያ ድረ-ገጼ ነው።</p>
+
+  <input type="text" id="name" placeholder="ስምዎን ይጻፉ">
+  <button onclick="greet()">ይንኩኝ</button>
+  <p id="message"></p>
+
+  <div class="about">
+    <h2>ስለ እኔ</h2>
+    <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
+    <p>ስሜ Belachew Petros ይባላል።</p>
+    <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
+    <p>Web development እየተማርኩ ነው።</p>
+  </div>
+
+  <div class="about">
+    <h2>አግኙኝ</h2>
+    <p><a href="https://t.me/be2716">Telegram</a></p>
+    <p><a href="mailto:belachewpetros4@gmail.com">Email ይላኩ</a></p>
+  </div>
+
+  <script>
+    function greet() {
+      const name = document.getElementById("name").value.trim();
+      const message = document.getElementById("message");
+
+      if (name === "") {
+        message.textContent = "እባክዎ ስምዎን ይጻፉ።";
+      } else {
+        message.textContent = "ሰላም " + name + "! እንኳን ደህና መጡ።";
+      }
+    }
+  </script>
+</body>
+</html>
