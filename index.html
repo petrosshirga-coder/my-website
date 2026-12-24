@@ -43,6 +43,27 @@
   </style>
 </head>
 <body>
+  <div id="login" style="position:fixed; inset:0; background:#f4f1ea; padding-top:80px; z-index:10;">
+  <h2>ይግቡ</h2>
+  <input type="text" id="loginName" placeholder="ስም"><br>
+  <input type="password" id="loginPass" placeholder="Password"><br>
+  <button onclick="login()">ግባ</button>
+  <p id="loginError"></p>
+</div>
+
+<script>
+  function login() {
+    const user = document.getElementById("loginName").value.trim();
+    const pass = document.getElementById("loginPass").value;
+
+    if (user !== "" && pass === "1234") {
+      document.getElementById("login").style.display = "none";
+      document.getElementById("message").textContent = "ሰላም " + user + "!";
+    } else {
+      document.getElementById("loginError").textContent = "ስም ይጻፉ ወይም password ተሳስቷል።";
+    }
+  }
+</script>
   <h1>ሰላም!</h1>
   <p>ይህ የመጀመሪያ ድረ-ገጼ ነው።</p>
 
