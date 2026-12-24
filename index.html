@@ -14,6 +14,8 @@
     .about { background:white; border-radius:12px; padding:10px; margin:15px auto 0; max-width:320px; }
     .photo { width:110px; height:110px; border-radius:50%; object-fit:cover; }
     .gallery { width:90px; height:90px; border-radius:8px; object-fit:cover; margin:3px; }
+    .banner { background:linear-gradient(135deg,#1b5e20,#0d47a1); color:#ffd54f; border-radius:12px; padding:14px; max-width:320px; margin:10px auto; font-size:18px; font-weight:bold; }
+    .item { display:block; background:white; border-left:5px solid #f9a825; border-radius:8px; padding:11px; margin:8px auto; max-width:300px; text-align:left; text-decoration:none; }
   </style>
 </head>
 <body>
@@ -22,31 +24,38 @@
   <div id="loginBox">
     <input type="text" id="name" placeholder="ስም"><br>
     <input type="password" id="pass" placeholder="Password"><br>
-    <button onclick="login()">ግባ</button>
+    <button onclick="login()">Log in</button>
+    <p id="message"></p>
   </div>
-  <p id="message"></p>
 
-  <div id="content" style="display:none;">
+  <div id="materials" style="display:none;">
+    <div class="banner">Accounting and Finance Exit Exam Material</div>
+    <a class="item" href="financial-accounting.pdf">📘 Financial Accounting</a>
+    <a class="item" href="cost-management.pdf">📗 Cost and Management Accounting</a>
+    <a class="item" href="auditing.pdf">📙 Auditing</a>
+    <a class="item" href="financial-management.pdf">📕 Financial Management</a>
+    <a class="item" href="taxation.pdf">📒 Public Finance and Taxation</a>
+
     <div class="about">
       <h2>ፎቶዎች</h2>
-      <img src="photo1.jpg" alt="ፎቶ 1" class="gallery">
-      <img src="photo2.jpg" alt="ፎቶ 2" class="gallery">
-      <img src="photo3.jpg" alt="ፎቶ 3" class="gallery">
+      <img src="photo1.jpg" alt="" class="gallery" onerror="this.style.display='none'">
+      <img src="photo2.jpg" alt="" class="gallery" onerror="this.style.display='none'">
+      <img src="photo3.jpg" alt="" class="gallery" onerror="this.style.display='none'">
     </div>
+  </div>
 
-    <div class="about">
-      <h2>ስለ እኔ</h2>
-      <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
-      <p>ስሜ Belachew Petros ይባላል።</p>
-      <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
-      <p>Web development እየተማርኩ ነው።</p>
-    </div>
+  <div class="about">
+    <h2>ስለ እኔ</h2>
+    <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
+    <p>ስሜ Belachew Petros ይባላል።</p>
+    <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
+    <p>Web development እየተማርኩ ነው።</p>
+  </div>
 
-    <div class="about">
-      <h2>አግኙኝ</h2>
-      <p><a href="https://t.me/be2716">Telegram</a></p>
-      <p><a href="mailto:belachewpetros4@gmail.com">Email ይላኩ</a></p>
-    </div>
+  <div class="about">
+    <h2>አግኙኝ</h2>
+    <p><a href="https://t.me/be2716">Telegram</a></p>
+    <p><a href="mailto:belachewpetros4@gmail.com">Email ይላኩ</a></p>
   </div>
 
   <script>
@@ -56,8 +65,7 @@
 
       if (name === "Belachew" && pass === "3830") {
         document.getElementById("loginBox").style.display = "none";
-        document.getElementById("content").style.display = "block";
-        document.getElementById("message").textContent = "እንኳን ደህና መጡ!";
+        document.getElementById("materials").style.display = "block";
       } else {
         document.getElementById("message").textContent = "ስም ወይም password ተሳስቷል።";
       }
