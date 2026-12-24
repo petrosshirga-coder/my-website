@@ -183,8 +183,8 @@
     </div>
 
     <form id="loginForm" onsubmit="login(event)">
-      <input type="text" id="loginName" placeholder="Enter Name" autocomplete="username" required><br>
-      <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" required><br>
+      <input type="text" id="loginName" placeholder="Enter Name" autocomplete="off" required><br>
+      <input type="password" id="loginPass" placeholder="Password" autocomplete="off" required><br>
       <button type="submit">Log in</button><br>
       <button type="button" class="link-btn" onclick="switchMode('reset')">Forgot password? (Reset)</button>
     </form>
@@ -321,7 +321,9 @@
       sendPasswordResetEmail,
       updateProfile,
       signOut,
-      onAuthStateChanged
+      onAuthStateChanged,
+      setPersistence,
+      browserSessionPersistence
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
     import {
       getFirestore,
@@ -343,6 +345,8 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    await setPersistence(auth, browserSessionPersistence);
 
     function normalizeName(name) {
       return name.trim().toLowerCase().replace(/\s+/g, "_");
