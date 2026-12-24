@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>የእኔ ገጽ</title>
+  <style>
+    body {
+      background-color: #f4f1ea;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 { color: #1b5e20; }
+    p { color: #333333; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>ሰላም!</h1>
+  <p>ይህ የመጀመሪያ ድረ-ገጼ ነው።</p>
+
+  <input type="text" id="name" placeholder="ስምዎን ይጻፉ">
+  <button onclick="greet()">ይንኩኝ</button>
+  <p id="message"></p>
+
+  <script>
+    function greet() {
+      const name = document.getElementById("name").value.trim();
+      const message = document.getElementById("message");
+
+      if (name === "") {
+        message.textContent = "እባክዎ ስምዎን ይጻፉ።";
+      } else {
+        message.textContent = "ሰላም " + name + "! እንኳን ደህና መጡ።";
+      }
+    }
+  </script>
+</body>
+</html>
