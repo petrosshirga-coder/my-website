@@ -50,6 +50,19 @@
     .secondary-btn:hover {
       background: #eef6ee;
     }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #0d47a1;
+      text-decoration: underline;
+      width: auto;
+      padding: 4px 8px;
+      font-size: 13px;
+    }
+    .link-btn:hover {
+      background: none;
+      color: #1b5e20;
+    }
     .tabs {
       max-width: 260px;
       margin: 0 auto 8px;
@@ -65,6 +78,9 @@
       color: #c62828;
       font-weight: bold;
       min-height: 20px;
+    }
+    #message.ok {
+      color: #1b5e20;
     }
     .about {
       background: white;
@@ -130,15 +146,23 @@
     </div>
 
     <form id="loginForm" onsubmit="login(event)">
-      <input type="email" id="loginEmail" placeholder="Enter Email" autocomplete="email" required><br>
+      <input type="text" id="loginName" placeholder="Enter Name" autocomplete="username" required><br>
       <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" required><br>
-      <button type="submit">Log in</button>
+      <button type="submit">Log in</button><br>
+      <button type="button" class="link-btn" onclick="switchMode('reset')">Forgot password? (Reset)</button>
     </form>
 
     <form id="signupForm" onsubmit="signup(event)" style="display:none;">
-      <input type="email" id="signupEmail" placeholder="Enter Email" autocomplete="email" required><br>
+      <input type="text" id="signupName" placeholder="Full Name" autocomplete="name" required><br>
+      <input type="email" id="signupEmail" placeholder="Email" autocomplete="email" required><br>
       <input type="password" id="signupPass" placeholder="Create Password (min 6 chars)" minlength="6" autocomplete="new-password" required><br>
       <button type="submit">Create Account</button>
+    </form>
+
+    <form id="resetForm" onsubmit="resetPassword(event)" style="display:none;">
+      <input type="email" id="resetEmail" placeholder="Enter your Email to reset" autocomplete="email" required><br>
+      <button type="submit">Send Reset Link</button><br>
+      <button type="button" class="link-btn" onclick="switchMode('login')">Back to Log in</button>
     </form>
 
     <p id="message" role="alert"></p>
@@ -202,18 +226,22 @@
     window.switchMode = function (mode) {
       const loginForm = document.getElementById("loginForm");
       const signupForm = document.getElementById("signupForm");
+      const resetForm = document.getElementById("resetForm");
       const tabLogin = document.getElementById("tabLogin");
       const tabSignup = document.getElementById("tabSignup");
-      document.getElementById("message").textContent = "";
+      const msg = document.getElementById("message");
+
+      msg.textContent = "";
+      msg.classList.remove("ok");
+
+      loginForm.style.display = mode === "login" ? "block" : "none";
+      signupForm.style.display = mode === "signup" ? "block" : "none";
+      resetForm.style.display = mode === "reset" ? "block" : "none";
 
       if (mode === "signup") {
-        loginForm.style.display = "none";
-        signupForm.style.display = "block";
         tabSignup.classList.remove("secondary-btn");
         tabLogin.classList.add("secondary-btn");
       } else {
-        signupForm.style.display = "none";
-        loginForm.style.display = "block";
         tabLogin.classList.remove("secondary-btn");
         tabSignup.classList.add("secondary-btn");
       }
@@ -226,9 +254,17 @@
       getAuth,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      updateProfile,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDuNiToQpOy5NQZ4C7mwHrdCLqddajtrXk",
@@ -242,32 +278,72 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function normalizeName(name) {
+      return name.trim().toLowerCase().replace(/\s+/g, "_");
+    }
+
+    function setMessage(text, isOk = false) {
+      const msg = document.getElementById("message");
+      msg.textContent = text;
+      msg.classList.toggle("ok", isOk);
+    }
 
     window.signup = async function (event) {
       event.preventDefault();
-      const email = document.getElementById("signupEmail").value.trim();
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim().toLowerCase();
       const pass = document.getElementById("signupPass").value;
-      const msg = document.getElementById("message");
+      const nameKey = normalizeName(name);
 
       try {
-        await createUserWithEmailAndPassword(auth, email, pass);
-        msg.textContent = "";
+        const nameRef = doc(db, "usernames", nameKey);
+        const existing = await getDoc(nameRef);
+        if (existing.exists()) {
+          setMessage("ይህ ስም ቀድሞ ተመዝግቧል። ሌላ ስም ይጠቀሙ።");
+          return;
+        }
+
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        await setDoc(nameRef, { email: email, name: name, uid: cred.user.uid });
+        setMessage("");
       } catch (err) {
-        msg.textContent = "መመዝገብ አልተቻለም፦ " + err.message;
+        setMessage("መመዝገብ አልተቻለም፦ " + err.message);
       }
     };
 
     window.login = async function (event) {
       event.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
+      const name = document.getElementById("loginName").value.trim();
       const pass = document.getElementById("loginPass").value;
-      const msg = document.getElementById("message");
+      const nameKey = normalizeName(name);
 
       try {
+        const nameSnap = await getDoc(doc(db, "usernames", nameKey));
+        if (!nameSnap.exists()) {
+          setMessage("ይህ ስም አልተመዘገበም። መጀመሪያ Create Account ይበሉ።");
+          return;
+        }
+
+        const email = nameSnap.data().email;
         await signInWithEmailAndPassword(auth, email, pass);
-        msg.textContent = "";
+        setMessage("");
       } catch (err) {
-        msg.textContent = "መግባት አልተቻለም፦ " + err.message;
+        setMessage("መግባት አልተቻለም፦ " + err.message);
+      }
+    };
+
+    window.resetPassword = async function (event) {
+      event.preventDefault();
+      const email = document.getElementById("resetEmail").value.trim().toLowerCase();
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setMessage("የPassword reset ሊንክ ወደ ኢሜልዎ ተልኳል (Spam folderም ይመልከቱ)።", true);
+      } catch (err) {
+        setMessage("Reset መላክ አልተቻለም፦ " + err.message);
       }
     };
 
@@ -279,7 +355,7 @@
       if (user) {
         document.getElementById("authBox").style.display = "none";
         document.getElementById("materials").style.display = "block";
-        document.getElementById("welcomeUser").textContent = "ሰላም " + user.email;
+        document.getElementById("welcomeUser").textContent = "ሰላም " + (user.displayName || user.email);
       } else {
         document.getElementById("materials").style.display = "none";
         document.getElementById("authBox").style.display = "block";
