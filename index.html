@@ -18,43 +18,49 @@
 </head>
 <body>
   <h1>ሰላም!</h1>
-  <p>ይህ የመጀመሪያ ድረ-ገጼ ነው።</p>
 
-  <input type="text" id="name" placeholder="ስም"><br>
-  <input type="password" id="pass" placeholder="Password"><br>
-  <button onclick="login()">ግባ</button>
+  <div id="loginBox">
+    <input type="text" id="name" placeholder="ስም"><br>
+    <input type="password" id="pass" placeholder="Password"><br>
+    <button onclick="login()">ግባ</button>
+  </div>
   <p id="message"></p>
 
-  <div class="about" id="photos" style="display:none;">
-    <h2>ፎቶዎች</h2>
-    <img src="photo1.jpg" alt="ፎቶ 1" class="gallery">
-    <img src="photo2.jpg" alt="ፎቶ 2" class="gallery">
-    <img src="photo3.jpg" alt="ፎቶ 3" class="gallery">
-  </div>
+  <div id="content" style="display:none;">
+    <div class="about">
+      <h2>ፎቶዎች</h2>
+      <img src="photo1.jpg" alt="ፎቶ 1" class="gallery">
+      <img src="photo2.jpg" alt="ፎቶ 2" class="gallery">
+      <img src="photo3.jpg" alt="ፎቶ 3" class="gallery">
+    </div>
 
-  <div class="about">
-    <h2>ስለ እኔ</h2>
-    <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
-    <p>ስሜ Belachew Petros ይባላል።</p>
-    <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
-    <p>Web development እየተማርኩ ነው።</p>
-  </div>
+    <div class="about">
+      <h2>ስለ እኔ</h2>
+      <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
+      <p>ስሜ Belachew Petros ይባላል።</p>
+      <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
+      <p>Web development እየተማርኩ ነው።</p>
+    </div>
 
-  <div class="about">
-    <h2>አግኙኝ</h2>
-    <p><a href="https://t.me/be2716">Telegram</a></p>
-    <p><a href="mailto:belachewpetros4@gmail.com">Email ይላኩ</a></p>
+    <div class="about">
+      <h2>አግኙኝ</h2>
+      <p><a href="https://t.me/be2716">Telegram</a></p>
+      <p><a href="mailto:belachewpetros4@gmail.com">Email ይላኩ</a></p>
+    </div>
   </div>
 
   <script>
     function login() {
       const name = document.getElementById("name").value.trim();
       const pass = document.getElementById("pass").value;
-      const ok = name === "Belachew" && pass === "3830";
 
-      document.getElementById("photos").style.display = ok ? "block" : "none";
-      document.getElementById("message").textContent =
-        ok ? "እንኳን ደህና መጡ!" : "ስም ወይም password ተሳስቷል።";
+      if (name === "Belachew" && pass === "3830") {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("content").style.display = "block";
+        document.getElementById("message").textContent = "እንኳን ደህና መጡ!";
+      } else {
+        document.getElementById("message").textContent = "ስም ወይም password ተሳስቷል።";
+      }
     }
   </script>
 </body>
