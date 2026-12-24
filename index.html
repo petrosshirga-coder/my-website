@@ -30,6 +30,12 @@ button {
   padding: 15px;
   margin-top: 25px;
 } 
+      .photo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+    }  
   </style>
 </head>
 <body>
@@ -39,6 +45,14 @@ button {
   <input type="text" id="name" placeholder="ስምዎን ይጻፉ">
   <button onclick="greet()">ይንኩኝ</button>
   <p id="message"></p>
+
+  <div class="about">
+    <h2>ስለ እኔ</h2>
+    <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
+    <p>ስሜ Belachew Petros ይባላል።</p>
+    <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
+    <p>Web development እየተማርኩ ነው።</p>
+  </div>
 
   <script>
     function greet() {
@@ -51,12 +65,6 @@ button {
         message.textContent = "ሰላም " + name + "! እንኳን ደህና መጡ።";
       }
     }
-    <div class="about">
-  <h2>ስለ እኔ</h2>
-  <p>ስሜ Belachew Petros ይባላል።</p>
-  <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
-  <p>Web development እየተማርኩ ነው።</p>
-</div>
   </script>
 </body>
 </html>
