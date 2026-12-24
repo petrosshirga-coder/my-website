@@ -420,7 +420,17 @@
       await signOut(auth);
     };
 
+    let authReady = false;
+
     onAuthStateChanged(auth, function (user) {
+      if (!authReady) {
+        authReady = true;
+        if (user) {
+          signOut(auth);
+          return;
+        }
+      }
+
       if (user) {
         document.getElementById("authBox").style.display = "none";
         document.getElementById("materials").style.display = "block";
@@ -429,6 +439,12 @@
         window.closeViewer();
         document.getElementById("materials").style.display = "none";
         document.getElementById("authBox").style.display = "block";
+      }
+    });
+
+    window.addEventListener("pagehide", function () {
+      if (auth.currentUser) {
+        signOut(auth);
       }
     });
   </script>
