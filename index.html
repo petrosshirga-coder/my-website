@@ -43,6 +43,24 @@
     button:hover {
       background: #144718;
     }
+    .secondary-btn {
+      background: white;
+      color: #1b5e20;
+    }
+    .secondary-btn:hover {
+      background: #eef6ee;
+    }
+    .tabs {
+      max-width: 260px;
+      margin: 0 auto 8px;
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .tabs button {
+      width: 50%;
+      margin: 0;
+    }
     #message {
       color: #c62828;
       font-weight: bold;
@@ -87,19 +105,50 @@
     .item:hover {
       background: #fffdf5;
     }
+    .top-bar {
+      max-width: 320px;
+      margin: 0 auto 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-bar button {
+      width: auto;
+      padding: 6px 12px;
+      margin: 0;
+    }
   </style>
 </head>
 <body>
   <h1>Bela Exit Exam</h1>
 
-  <form id="loginBox" onsubmit="login(event)">
-    <input type="text" id="name" placeholder="Enter Name" autocomplete="username" required><br>
-    <input type="password" id="pass" placeholder="Password" autocomplete="current-password" required><br>
-    <button type="submit">Log in</button>
+  <div id="authBox">
+    <div class="tabs">
+      <button type="button" id="tabLogin" onclick="switchMode('login')">Log in</button>
+      <button type="button" id="tabSignup" class="secondary-btn" onclick="switchMode('signup')">Create Account</button>
+    </div>
+
+    <form id="loginForm" onsubmit="login(event)">
+      <input type="email" id="loginEmail" placeholder="Enter Email" autocomplete="email" required><br>
+      <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" required><br>
+      <button type="submit">Log in</button>
+    </form>
+
+    <form id="signupForm" onsubmit="signup(event)" style="display:none;">
+      <input type="email" id="signupEmail" placeholder="Enter Email" autocomplete="email" required><br>
+      <input type="password" id="signupPass" placeholder="Create Password (min 6 chars)" minlength="6" autocomplete="new-password" required><br>
+      <button type="submit">Create Account</button>
+    </form>
+
     <p id="message" role="alert"></p>
-  </form>
+  </div>
 
   <div id="materials" style="display:none;">
+    <div class="top-bar">
+      <span id="welcomeUser" style="font-weight:bold; color:#1b5e20;"></span>
+      <button type="button" class="secondary-btn" onclick="logout()">Log out</button>
+    </div>
     <div class="banner">Accounting and Finance Exit Exam Material</div>
     <div id="list"></div>
     <a class="item" href="model1.html">⏱ Model Exam 1 (100 ጥያቄዎች)</a>
@@ -150,20 +199,92 @@
 
     listEl.appendChild(fragment);
 
-    function login(event) {
-      event.preventDefault();
-      const name = document.getElementById("name").value.trim();
-      const pass = document.getElementById("pass").value;
-      const messageEl = document.getElementById("message");
+    window.switchMode = function (mode) {
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+      const tabLogin = document.getElementById("tabLogin");
+      const tabSignup = document.getElementById("tabSignup");
+      document.getElementById("message").textContent = "";
 
-      if (name === "Belachew" && pass === "3830") {
-        messageEl.textContent = "";
-        document.getElementById("loginBox").style.display = "none";
-        document.getElementById("materials").style.display = "block";
+      if (mode === "signup") {
+        loginForm.style.display = "none";
+        signupForm.style.display = "block";
+        tabSignup.classList.remove("secondary-btn");
+        tabLogin.classList.add("secondary-btn");
       } else {
-        messageEl.textContent = "ስም ወይም password ተሳስቷል።";
+        signupForm.style.display = "none";
+        loginForm.style.display = "block";
+        tabLogin.classList.remove("secondary-btn");
+        tabSignup.classList.add("secondary-btn");
       }
-    }
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDuNiToQpOy5NQZ4C7mwHrdCLqddajtrXk",
+      authDomain: "bela-exit-exam.firebaseapp.com",
+      projectId: "bela-exit-exam",
+      storageBucket: "bela-exit-exam.firebasestorage.app",
+      messagingSenderId: "39649341103",
+      appId: "1:39649341103:web:ea72547fef40bb98ecae5a",
+      measurementId: "G-HK59W7MR3E"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.signup = async function (event) {
+      event.preventDefault();
+      const email = document.getElementById("signupEmail").value.trim();
+      const pass = document.getElementById("signupPass").value;
+      const msg = document.getElementById("message");
+
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        msg.textContent = "";
+      } catch (err) {
+        msg.textContent = "መመዝገብ አልተቻለም፦ " + err.message;
+      }
+    };
+
+    window.login = async function (event) {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      const msg = document.getElementById("message");
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        msg.textContent = "";
+      } catch (err) {
+        msg.textContent = "መግባት አልተቻለም፦ " + err.message;
+      }
+    };
+
+    window.logout = async function () {
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, function (user) {
+      if (user) {
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("materials").style.display = "block";
+        document.getElementById("welcomeUser").textContent = "ሰላም " + user.email;
+      } else {
+        document.getElementById("materials").style.display = "none";
+        document.getElementById("authBox").style.display = "block";
+      }
+    });
   </script>
 </body>
 </html>
