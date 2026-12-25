@@ -1,453 +1,201 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bela Exit Exam</title>
-  <style>
-    body {
-      background: #f4f1ea;
-      font-family: sans-serif;
-      text-align: center;
-      padding: 10px;
-      font-size: 14px;
-      margin: 0;
-    }
-    h1 {
-      color: #1b5e20;
-      font-size: 24px;
-    }
-    h2 {
-      font-size: 18px;
-      margin-top: 0;
-    }
-    a {
-      color: #1b5e20;
-      font-weight: bold;
-    }
-    input, button {
-      font-size: 14px;
-      padding: 8px 10px;
-      margin: 4px;
-      border-radius: 8px;
-      border: 1px solid #1b5e20;
-      max-width: 260px;
-      width: 90%;
-      box-sizing: border-box;
-    }
-    button {
-      background: #1b5e20;
-      color: white;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #144718;
-    }
-    .secondary-btn {
-      background: white;
-      color: #1b5e20;
-    }
-    .secondary-btn:hover {
-      background: #eef6ee;
-    }
-    .link-btn {
-      background: none;
-      border: none;
-      color: #0d47a1;
-      text-decoration: underline;
-      width: auto;
-      padding: 4px 8px;
-      font-size: 13px;
-    }
-    .link-btn:hover {
-      background: none;
-      color: #1b5e20;
-    }
-    .tabs {
-      max-width: 260px;
-      margin: 0 auto 8px;
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-    }
-    .tabs button {
-      width: 50%;
-      margin: 0;
-    }
-    #message {
-      color: #c62828;
-      font-weight: bold;
-      min-height: 20px;
-    }
-    #message.ok {
-      color: #1b5e20;
-    }
-    .about {
-      background: white;
-      border-radius: 12px;
-      padding: 12px;
-      margin: 15px auto 0;
-      max-width: 320px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-    }
-    .photo {
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-    .banner {
-      background: linear-gradient(135deg, #1b5e20, #0d47a1);
-      color: #ffd54f;
-      border-radius: 12px;
-      padding: 14px;
-      max-width: 320px;
-      margin: 10px auto;
-      font-size: 18px;
-      font-weight: bold;
-    }
-    .item {
-      display: block;
-      background: white;
-      border-left: 5px solid #f9a825;
-      border-radius: 8px;
-      padding: 11px;
-      margin: 8px auto;
-      max-width: 300px;
-      text-align: left;
-      text-decoration: none;
-      color: #1b5e20;
-      font-weight: bold;
-      border-top: none;
-      border-right: none;
-      border-bottom: none;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-    }
-    .item:hover {
-      background: #fffdf5;
-    }
-    .top-bar {
-      max-width: 320px;
-      margin: 0 auto 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .top-bar button {
-      width: auto;
-      padding: 6px 12px;
-      margin: 0;
-    }
-    #viewerBox {
-      display: none;
-      max-width: 320px;
-      margin: 12px auto;
-      background: white;
-      border-radius: 10px;
-      padding: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-    .viewer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      text-align: left;
-    }
-    .viewer-header strong {
-      color: #1b5e20;
-      font-size: 13px;
-    }
-    .viewer-header button {
-      width: auto;
-      padding: 4px 10px;
-      margin: 0;
-    }
-    #pdfFrame {
-      width: 100%;
-      height: 420px;
-      border: 0;
-      border-radius: 6px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bela Exit Exam</title>
+<style>
+  * { box-sizing:border-box; }
+  body { background:#f4f1ea; font-family:sans-serif; text-align:center; padding:10px; font-size:14px; margin:0; }
+  h1 { color:#1b5e20; font-size:24px; }
+  h2 { font-size:18px; margin-top:0; }
+  a { color:#1b5e20; font-weight:bold; }
+  input, button { font-size:14px; padding:8px 10px; margin:4px; border-radius:8px; border:1px solid #1b5e20; width:90%; max-width:260px; }
+  button { background:#1b5e20; color:white; cursor:pointer; }
+  .secondary-btn { background:white; color:#1b5e20; }
+  .link-btn { background:none; border:none; color:#0d47a1; text-decoration:underline; width:auto; }
+  .tabs { max-width:260px; margin:0 auto 8px; display:flex; gap:6px; }
+  .tabs button { width:50%; margin:0; }
+  #message { color:#c62828; font-weight:bold; min-height:20px; }
+  #message.ok { color:#1b5e20; }
+  .about, #viewerBox { background:white; border-radius:12px; padding:12px; margin:15px auto 0; max-width:320px; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+  .photo { width:110px; height:110px; border-radius:50%; object-fit:cover; }
+  .banner { background:linear-gradient(135deg,#1b5e20,#0d47a1); color:#ffd54f; border-radius:12px; padding:14px; max-width:320px; margin:10px auto; font-size:18px; font-weight:bold; }
+  .item { display:block; width:100%; max-width:320px; margin:8px auto; padding:11px; background:white; color:#1b5e20; font-weight:bold; font-size:14px; text-align:left; text-decoration:none; border:none; border-left:5px solid #f9a825; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.05); }
+  .top-bar { max-width:320px; margin:0 auto 10px; display:flex; justify-content:space-between; align-items:center; }
+  .top-bar button, #viewerBox button { width:auto; margin:0; }
+  #viewerBox { display:none; }
+  #viewerTitle { display:block; color:#1b5e20; margin-bottom:6px; }
+  #pdfFrame { width:100%; height:420px; border:0; margin-top:6px; }
+</style>
 </head>
 <body>
-  <h1>Bela Exit Exam</h1>
+<h1>Bela Exit Exam</h1>
 
-  <div id="authBox">
-    <div class="tabs">
-      <button type="button" id="tabLogin" onclick="switchMode('login')">Log in</button>
-      <button type="button" id="tabSignup" class="secondary-btn" onclick="switchMode('signup')">Create Account</button>
-    </div>
+<div id="authBox">
+  <div class="tabs">
+    <button type="button" id="tabLogin" onclick="switchMode('login')">Log in</button>
+    <button type="button" id="tabSignup" class="secondary-btn" onclick="switchMode('signup')">Create Account</button>
+  </div>
+  <form id="loginForm" onsubmit="login(event)">
+    <input type="text" id="loginName" placeholder="Enter Name" autocomplete="off" required><br>
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="off" required><br>
+    <button type="submit">Log in</button><br>
+    <button type="button" class="link-btn" onclick="switchMode('reset')">Forgot password? (Reset)</button>
+  </form>
+  <form id="signupForm" onsubmit="signup(event)" style="display:none;">
+    <input type="text" id="signupName" placeholder="Full Name" required><br>
+    <input type="email" id="signupEmail" placeholder="Email" required><br>
+    <input type="password" id="signupPass" placeholder="Create Password (min 6 chars)" minlength="6" autocomplete="new-password" required><br>
+    <button type="submit">Create Account</button>
+  </form>
+  <form id="resetForm" onsubmit="resetPassword(event)" style="display:none;">
+    <input type="email" id="resetEmail" placeholder="Enter your Email to reset" required><br>
+    <button type="submit">Send Reset Link</button><br>
+    <button type="button" class="link-btn" onclick="switchMode('login')">Back to Log in</button>
+  </form>
+  <p id="message" role="alert"></p>
+</div>
 
-    <form id="loginForm" onsubmit="login(event)">
-      <input type="text" id="loginName" placeholder="Enter Name" autocomplete="off" required><br>
-      <input type="password" id="loginPass" placeholder="Password" autocomplete="off" required><br>
-      <button type="submit">Log in</button><br>
-      <button type="button" class="link-btn" onclick="switchMode('reset')">Forgot password? (Reset)</button>
-    </form>
+<div id="materials" style="display:none;">
+  <div class="top-bar">
+    <span id="welcomeUser" style="font-weight:bold; color:#1b5e20;"></span>
+    <button type="button" class="secondary-btn" onclick="logout()">Log out</button>
+  </div>
+  <div class="banner">Accounting and Finance Exit Exam Material</div>
 
-    <form id="signupForm" onsubmit="signup(event)" style="display:none;">
-      <input type="text" id="signupName" placeholder="Full Name" autocomplete="name" required><br>
-      <input type="email" id="signupEmail" placeholder="Email" autocomplete="email" required><br>
-      <input type="password" id="signupPass" placeholder="Create Password (min 6 chars)" minlength="6" autocomplete="new-password" required><br>
-      <button type="submit">Create Account</button>
-    </form>
-
-    <form id="resetForm" onsubmit="resetPassword(event)" style="display:none;">
-      <input type="email" id="resetEmail" placeholder="Enter your Email to reset" autocomplete="email" required><br>
-      <button type="submit">Send Reset Link</button><br>
-      <button type="button" class="link-btn" onclick="switchMode('login')">Back to Log in</button>
-    </form>
-
-    <p id="message" role="alert"></p>
+  <div id="viewerBox">
+    <strong id="viewerTitle"></strong>
+    <button type="button" onclick="closeViewer()">ዝጋ</button>
+    <iframe id="pdfFrame"></iframe>
   </div>
 
-  <div id="materials" style="display:none;">
-    <div class="top-bar">
-      <span id="welcomeUser" style="font-weight:bold; color:#1b5e20;"></span>
-      <button type="button" class="secondary-btn" onclick="logout()">Log out</button>
-    </div>
-    <div class="banner">Accounting and Finance Exit Exam Material</div>
+  <div id="list"></div>
 
-    <div id="viewerBox">
-      <div class="viewer-header">
-        <strong id="viewerTitle"></strong>
-        <button type="button" onclick="closeViewer()">ዝጋ</button>
-      </div>
-      <iframe id="pdfFrame" src="" oncontextmenu="return false;"></iframe>
-    </div>
-    
-     <div id="list"></div>
-     <a class="item" href="model1.html">⏱ Dilla University 2026 First Model Exam (100 ጥያቄዎች)</a>
-    <a class="item" href="exit-exam.html">📝 Exit Exam 2015-2018</a>
-  </div>
+  <a class="item" href="model1.html" target="_blank">⏱ Dilla University 2026 First Model Exam (100 ጥያቄዎች)</a>
+  <a class="item" href="exit-exam.html" target="_blank">📝 Exit Exam 2015-2018</a>
+</div>
 
-  <div class="about">
-    <h2>ስለ እኔ</h2>
-    <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
-    <p>ስሜ Belachew Petros ይባላል።</p>
-    <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
-  </div>
+<div class="about">
+  <h2>ስለ እኔ</h2>
+  <img src="photo.jpg" alt="የBelachew ፎቶ" class="photo">
+  <p>ስሜ Belachew Petros ይባላል።</p>
+  <p>በዲላ ዩኒቨርሲቲ የAccounting and Finance ተማሪ ነኝ።</p>
+</div>
 
-  <div class="about">
-    <h2>አግኙኝ</h2>
-    <p><a href="https://t.me/be2716" target="_blank" rel="noopener noreferrer">Telegram</a></p>
-    <p><a href="mailto:belachewpetros4@gmail.com">Email ይላኩ</a></p>
-  </div>
+<div class="about">
+  <h2>አግኙኝ</h2>
+  <p><a href="https://t.me/be2716" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+  <p><a href="mailto:belachewpetros4@gmail.com">Email ይላኩ</a></p>
+</div>
 
-  <script>
-    const courses = [
-      "Fundamentals of Accounting I",
-      "Fundamentals of Accounting II",
-      "Intermediate Financial Accounting I",
-      "Intermediate Financial Accounting II",
-      "Advanced Financial Accounting I",
-      "Advanced Financial Accounting II",
-      "Cost and Management Accounting I",
-      "Cost and Management Accounting II",
-      "Financial Management I",
-      "Financial Management II",
-      "Financial Markets and Institutions",
-      "Auditing Principles and Practices I",
-      "Auditing Principles and Practices II",
-      "Public Finance and Taxation",
-      "Accounting for Public Sector and Civil Society"
-    ];
+<script>
+  const courses = ["Fundamentals of Accounting I","Fundamentals of Accounting II","Intermediate Financial Accounting I","Intermediate Financial Accounting II","Advanced Financial Accounting I","Advanced Financial Accounting II","Cost and Management Accounting I","Cost and Management Accounting II","Financial Management I","Financial Management II","Financial Markets and Institutions","Auditing Principles and Practices I","Auditing Principles and Practices II","Public Finance and Taxation","Accounting for Public Sector and Civil Society"];
+  const $ = id => document.getElementById(id);
 
-    const listEl = document.getElementById("list");
-    const fragment = document.createDocumentFragment();
-
-    courses.forEach(function (course, i) {
-      const title = (i + 1) + ". " + course;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "item";
-      btn.style.width = "100%";
-      btn.textContent = title;
-      btn.addEventListener("click", function () {
-        openPdf((i + 1) + ".pdf", title);
-      });
-      fragment.appendChild(btn);
-    });
-
-    listEl.appendChild(fragment);
-
-    window.openPdf = function (file, title) {
-      document.getElementById("viewerTitle").textContent = title;
-      document.getElementById("pdfFrame").src = file + "#toolbar=0&navpanes=0";
-      const box = document.getElementById("viewerBox");
-      box.style.display = "block";
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  courses.forEach(function (course, i) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "item";
+    btn.textContent = (i + 1) + ". " + course;
+    btn.onclick = function () {
+      $("viewerTitle").textContent = btn.textContent;
+      $("pdfFrame").src = (i + 1) + ".pdf#toolbar=0";
+      $("viewerBox").style.display = "block";
+      $("viewerBox").scrollIntoView({ behavior: "smooth" });
     };
+    $("list").appendChild(btn);
+  });
 
-    window.closeViewer = function () {
-      document.getElementById("pdfFrame").src = "";
-      document.getElementById("viewerBox").style.display = "none";
-    };
+  function closeViewer() {
+    $("pdfFrame").src = "";
+    $("viewerBox").style.display = "none";
+  }
 
-    window.switchMode = function (mode) {
-      const loginForm = document.getElementById("loginForm");
-      const signupForm = document.getElementById("signupForm");
-      const resetForm = document.getElementById("resetForm");
-      const tabLogin = document.getElementById("tabLogin");
-      const tabSignup = document.getElementById("tabSignup");
-      const msg = document.getElementById("message");
+  function switchMode(mode) {
+    $("message").textContent = "";
+    $("message").classList.remove("ok");
+    $("loginForm").style.display = mode === "login" ? "block" : "none";
+    $("signupForm").style.display = mode === "signup" ? "block" : "none";
+    $("resetForm").style.display = mode === "reset" ? "block" : "none";
+    $("tabSignup").classList.toggle("secondary-btn", mode !== "signup");
+    $("tabLogin").classList.toggle("secondary-btn", mode === "signup");
+  }
+</script>
 
-      msg.textContent = "";
-      msg.classList.remove("ok");
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-      loginForm.style.display = mode === "login" ? "block" : "none";
-      signupForm.style.display = mode === "signup" ? "block" : "none";
-      resetForm.style.display = mode === "reset" ? "block" : "none";
+  const app = initializeApp({
+    apiKey: "AIzaSyDuNiToQpOy5NQZ4C7mwHrdCLqddajtrXk",
+    authDomain: "bela-exit-exam.firebaseapp.com",
+    projectId: "bela-exit-exam",
+    storageBucket: "bela-exit-exam.firebasestorage.app",
+    messagingSenderId: "39649341103",
+    appId: "1:39649341103:web:ea72547fef40bb98ecae5a"
+  });
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  await setPersistence(auth, browserSessionPersistence);
 
-      if (mode === "signup") {
-        tabSignup.classList.remove("secondary-btn");
-        tabLogin.classList.add("secondary-btn");
-      } else {
-        tabLogin.classList.remove("secondary-btn");
-        tabSignup.classList.add("secondary-btn");
-      }
-    };
-  </script>
+  const $ = id => document.getElementById(id);
+  const nameKey = name => name.trim().toLowerCase().replace(/\s+/g, "_");
+  function setMessage(text, ok = false) {
+    $("message").textContent = text;
+    $("message").classList.toggle("ok", ok);
+  }
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import {
-      getAuth,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      sendPasswordResetEmail,
-      updateProfile,
-      signOut,
-      onAuthStateChanged,
-      setPersistence,
-      browserSessionPersistence
-    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc
-    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDuNiToQpOy5NQZ4C7mwHrdCLqddajtrXk",
-      authDomain: "bela-exit-exam.firebaseapp.com",
-      projectId: "bela-exit-exam",
-      storageBucket: "bela-exit-exam.firebasestorage.app",
-      messagingSenderId: "39649341103",
-      appId: "1:39649341103:web:ea72547fef40bb98ecae5a",
-      measurementId: "G-HK59W7MR3E"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    await setPersistence(auth, browserSessionPersistence);
-
-    function normalizeName(name) {
-      return name.trim().toLowerCase().replace(/\s+/g, "_");
+  window.signup = async function (event) {
+    event.preventDefault();
+    const name = $("signupName").value.trim();
+    const email = $("signupEmail").value.trim().toLowerCase();
+    try {
+      const ref = doc(db, "usernames", nameKey(name));
+      if ((await getDoc(ref)).exists()) return setMessage("ይህ ስም ቀድሞ ተመዝግቧል። ሌላ ስም ይጠቀሙ።");
+      const cred = await createUserWithEmailAndPassword(auth, email, $("signupPass").value);
+      await updateProfile(cred.user, { displayName: name });
+      await setDoc(ref, { email: email, name: name, uid: cred.user.uid });
+      $("welcomeUser").textContent = "ሰላም " + name;
+    } catch (err) {
+      setMessage("መመዝገብ አልተቻለም፦ " + err.message);
     }
+  };
 
-    function setMessage(text, isOk = false) {
-      const msg = document.getElementById("message");
-      msg.textContent = text;
-      msg.classList.toggle("ok", isOk);
+  window.login = async function (event) {
+    event.preventDefault();
+    try {
+      const snap = await getDoc(doc(db, "usernames", nameKey($("loginName").value)));
+      if (!snap.exists()) return setMessage("ይህ ስም አልተመዘገበም። መጀመሪያ Create Account ይበሉ።");
+      await signInWithEmailAndPassword(auth, snap.data().email, $("loginPass").value);
+      setMessage("");
+    } catch (err) {
+      setMessage("መግባት አልተቻለም፦ " + err.message);
     }
+  };
 
-    window.signup = async function (event) {
-      event.preventDefault();
-      const name = document.getElementById("signupName").value.trim();
-      const email = document.getElementById("signupEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("signupPass").value;
-      const nameKey = normalizeName(name);
+  window.resetPassword = async function (event) {
+    event.preventDefault();
+    try {
+      await sendPasswordResetEmail(auth, $("resetEmail").value.trim().toLowerCase());
+      setMessage("የPassword reset ሊንክ ወደ ኢሜልዎ ተልኳል (Spam folderም ይመልከቱ)።", true);
+    } catch (err) {
+      setMessage("Reset መላክ አልተቻለም፦ " + err.message);
+    }
+  };
 
-      try {
-        const nameRef = doc(db, "usernames", nameKey);
-        const existing = await getDoc(nameRef);
-        if (existing.exists()) {
-          setMessage("ይህ ስም ቀድሞ ተመዝግቧል። ሌላ ስም ይጠቀሙ።");
-          return;
-        }
+  window.logout = async function () {
+    closeViewer();
+    await signOut(auth);
+  };
 
-        const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await updateProfile(cred.user, { displayName: name });
-        await setDoc(nameRef, { email: email, name: name, uid: cred.user.uid });
-        setMessage("");
-      } catch (err) {
-        setMessage("መመዝገብ አልተቻለም፦ " + err.message);
-      }
-    };
-
-    window.login = async function (event) {
-      event.preventDefault();
-      const name = document.getElementById("loginName").value.trim();
-      const pass = document.getElementById("loginPass").value;
-      const nameKey = normalizeName(name);
-
-      try {
-        const nameSnap = await getDoc(doc(db, "usernames", nameKey));
-        if (!nameSnap.exists()) {
-          setMessage("ይህ ስም አልተመዘገበም። መጀመሪያ Create Account ይበሉ።");
-          return;
-        }
-
-        const email = nameSnap.data().email;
-        await signInWithEmailAndPassword(auth, email, pass);
-        setMessage("");
-      } catch (err) {
-        setMessage("መግባት አልተቻለም፦ " + err.message);
-      }
-    };
-
-    window.resetPassword = async function (event) {
-      event.preventDefault();
-      const email = document.getElementById("resetEmail").value.trim().toLowerCase();
-
-      try {
-        await sendPasswordResetEmail(auth, email);
-        setMessage("የPassword reset ሊንክ ወደ ኢሜልዎ ተልኳል (Spam folderም ይመልከቱ)።", true);
-      } catch (err) {
-        setMessage("Reset መላክ አልተቻለም፦ " + err.message);
-      }
-    };
-
-    window.logout = async function () {
-      window.closeViewer();
-      await signOut(auth);
-    };
-
-    let authReady = false;
-
-    onAuthStateChanged(auth, function (user) {
-      if (!authReady) {
-        authReady = true;
-        if (user) {
-          signOut(auth);
-          return;
-        }
-      }
-
-      if (user) {
-        document.getElementById("authBox").style.display = "none";
-        document.getElementById("materials").style.display = "block";
-        document.getElementById("welcomeUser").textContent = "ሰላም " + (user.displayName || user.email);
-      } else {
-        window.closeViewer();
-        document.getElementById("materials").style.display = "none";
-        document.getElementById("authBox").style.display = "block";
-      }
-    });
-
-    window.addEventListener("pagehide", function () {
-      if (auth.currentUser) {
-        signOut(auth);
-      }
-    });
-  </script>
+  onAuthStateChanged(auth, function (user) {
+    if (!user) closeViewer();
+    $("authBox").style.display = user ? "none" : "block";
+    $("materials").style.display = user ? "block" : "none";
+    if (user) $("welcomeUser").textContent = "ሰላም " + (user.displayName || user.email);
+  });
+</script>
 </body>
 </html>
