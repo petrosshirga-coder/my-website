@@ -37,9 +37,9 @@
     <button type="button" id="tabLogin" onclick="switchMode('login')">Log in</button>
     <button type="button" id="tabSignup" class="secondary-btn" onclick="switchMode('signup')">Create Account</button>
   </div>
-  <form id="loginForm" onsubmit="login(event)">
+  <form id="loginForm" onsubmit="login(event)" autocomplete="off">
     <input type="text" id="loginName" placeholder="Enter Name" autocomplete="off" required><br>
-    <input type="password" id="loginPass" placeholder="Password" autocomplete="off" required><br>
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="new-password" required><br>
     <button type="submit">Log in</button><br>
     <button type="button" class="link-btn" onclick="switchMode('reset')">Forgot password? (Reset)</button>
   </form>
@@ -72,7 +72,7 @@
 
   <div id="list"></div>
 
-  <a class="item" href="model1.html" target="_blank">⏱ Dilla University 2026 First Model Exam </a>
+  <a class="item" href="model1.html" target="_blank">Dilla University 2026 First Model Exam</a>
   <a class="item" href="exit-exam.html" target="_blank">📝 Exit Exam 2015-2018</a>
 </div>
 
@@ -112,6 +112,16 @@
     $("viewerBox").style.display = "none";
   }
 
+  function clearForms() {
+    $("loginForm").reset();
+    $("signupForm").reset();
+  }
+
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) location.reload();
+    else clearForms();
+  });
+
   function switchMode(mode) {
     $("message").textContent = "";
     $("message").classList.remove("ok");
@@ -125,7 +135,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { initializeAuth, inMemoryPersistence, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
   const app = initializeApp({
@@ -136,9 +146,9 @@
     messagingSenderId: "39649341103",
     appId: "1:39649341103:web:ea72547fef40bb98ecae5a"
   });
-  const auth = getAuth(app);
+  // login በማህደረ ትውስታ ብቻ ይቀመጣል፤ refresh ሲደረግ ይጠፋል
+  const auth = initializeAuth(app, { persistence: inMemoryPersistence });
   const db = getFirestore(app);
-  await setPersistence(auth, browserSessionPersistence);
 
   const $ = id => document.getElementById(id);
   const nameKey = name => name.trim().toLowerCase().replace(/\s+/g, "_");
@@ -158,6 +168,7 @@
       await updateProfile(cred.user, { displayName: name });
       await setDoc(ref, { email: email, name: name, uid: cred.user.uid });
       $("welcomeUser").textContent = "ሰላም " + name;
+      clearForms();
     } catch (err) {
       setMessage("መመዝገብ አልተቻለም፦ " + err.message);
     }
@@ -170,6 +181,7 @@
       if (!snap.exists()) return setMessage("ይህ ስም አልተመዘገበም። መጀመሪያ Create Account ይበሉ።");
       await signInWithEmailAndPassword(auth, snap.data().email, $("loginPass").value);
       setMessage("");
+      clearForms();
     } catch (err) {
       setMessage("መግባት አልተቻለም፦ " + err.message);
     }
