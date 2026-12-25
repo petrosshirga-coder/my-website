@@ -25,7 +25,7 @@
       color: #1b5e20;
       font-weight: bold;
     }
-    input, button {
+    input, button, textarea {
       font-size: 14px;
       padding: 8px 10px;
       margin: 4px;
@@ -34,20 +34,25 @@
       max-width: 260px;
       width: 90%;
       box-sizing: border-box;
+      font-family: sans-serif;
     }
     button {
       background: #1b5e20;
       color: white;
       cursor: pointer;
     }
-    button:hover {
+    button:hover:not(:disabled) {
       background: #144718;
+    }
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
     .secondary-btn {
       background: white;
       color: #1b5e20;
     }
-    .secondary-btn:hover {
+    .secondary-btn:hover:not(:disabled) {
       background: #eef6ee;
     }
     .link-btn {
@@ -59,7 +64,7 @@
       padding: 4px 8px;
       font-size: 13px;
     }
-    .link-btn:hover {
+    .link-btn:hover:not(:disabled) {
       background: none;
       color: #1b5e20;
     }
@@ -113,7 +118,7 @@
       border-radius: 8px;
       padding: 11px;
       margin: 8px auto;
-      max-width: 300px;
+      max-width: 320px;
       text-align: left;
       text-decoration: none;
       color: #1b5e20;
@@ -145,31 +150,67 @@
       margin: 12px auto;
       background: white;
       border-radius: 10px;
-      padding: 8px;
+      padding: 12px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      text-align: left;
     }
     .viewer-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 6px;
-      text-align: left;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 6px;
     }
     .viewer-header strong {
       color: #1b5e20;
-      font-size: 13px;
+      font-size: 14px;
     }
     .viewer-header button {
       width: auto;
       padding: 4px 10px;
       margin: 0;
     }
-    #pdfFrame {
+    #noteContent {
+      max-height: 440px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #222;
+      white-space: pre-wrap;
+    }
+    #aiBox {
+      max-width: 320px;
+      margin: 14px auto;
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      text-align: left;
+    }
+    #aiBox h2 {
+      color: #1b5e20;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    #aiPrompt {
+      max-width: none;
       width: 100%;
-      height: 420px;
-      border: 0;
-      border-radius: 6px;
+      margin: 0;
+      resize: vertical;
+    }
+    #aiBtn {
+      max-width: none;
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    #aiAnswer {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #222;
+      white-space: pre-wrap;
     }
   </style>
 </head>
@@ -217,11 +258,19 @@
         <strong id="viewerTitle"></strong>
         <button type="button" onclick="closeViewer()">ዝጋ</button>
       </div>
-      <iframe id="pdfFrame" src="" oncontextmenu="return false;"></iframe>
+      <div id="noteContent" oncontextmenu="return false;"></div>
     </div>
 
     <div id="list"></div>
     <a class="item" href="model1.html">⏱ Model Exam 1 (100 ጥያቄዎች)</a>
+
+    <div id="aiBox">
+      <h2>🤖 Gemini AI (የራስህ Key)</h2>
+      <input type="password" id="userGeminiKey" placeholder="የራስህ Gemini API Key (AIza...)" autocomplete="off" style="max-width:none; width:100%; margin:0 0 8px;">
+      <textarea id="aiPrompt" rows="3" placeholder="የAccounting ወይም Finance ጥያቄ ጻፍ..."></textarea>
+      <button type="button" id="aiBtn" onclick="askGeminiDirect()">ጠይቅ</button>
+      <div id="aiAnswer"></div>
+    </div>
   </div>
 
   <div class="about">
@@ -238,6 +287,24 @@
   </div>
 
   <script>
+    const courseNotes = {
+      1: "",  // Fundamentals of Accounting I
+      2: "",  // Fundamentals of Accounting II
+      3: "",  // Intermediate Financial Accounting I
+      4: "",  // Intermediate Financial Accounting II
+      5: "",  // Advanced Financial Accounting I
+      6: "",  // Advanced Financial Accounting II
+      7: "",  // Cost and Management Accounting I
+      8: "",  // Cost and Management Accounting II
+      9: "",  // Financial Management I
+      10: "", // Financial Management II
+      11: "", // Financial Markets and Institutions
+      12: "", // Auditing Principles and Practices I
+      13: "", // Auditing Principles and Practices II
+      14: "", // Public Finance and Taxation
+      15: ""  // Accounting for Public Sector and Civil Society
+    };
+
     const courses = [
       "Fundamentals of Accounting I",
       "Fundamentals of Accounting II",
@@ -260,31 +327,89 @@
     const fragment = document.createDocumentFragment();
 
     courses.forEach(function (course, i) {
-      const title = (i + 1) + ". " + course;
+      const courseNum = i + 1;
+      const title = courseNum + ". " + course;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "item";
       btn.style.width = "100%";
       btn.textContent = title;
       btn.addEventListener("click", function () {
-        openPdf((i + 1) + ".pdf", title);
+        openNote(courseNum, title);
       });
       fragment.appendChild(btn);
     });
 
     listEl.appendChild(fragment);
 
-    window.openPdf = function (file, title) {
+    window.openNote = function (courseNum, title) {
+      const text = (courseNotes[courseNum] || "").trim();
       document.getElementById("viewerTitle").textContent = title;
-      document.getElementById("pdfFrame").src = file + "#toolbar=0&navpanes=0";
+      document.getElementById("noteContent").textContent =
+        text || "የዚህ ኮርስ ማስታወሻ ገና አልተጨመረም።";
       const box = document.getElementById("viewerBox");
       box.style.display = "block";
       box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
     window.closeViewer = function () {
-      document.getElementById("pdfFrame").src = "";
+      document.getElementById("noteContent").textContent = "";
       document.getElementById("viewerBox").style.display = "none";
+    };
+
+    window.clearAiBox = function () {
+      document.getElementById("aiPrompt").value = "";
+      document.getElementById("aiAnswer").textContent = "";
+    };
+
+    window.askGeminiDirect = async function () {
+      const keyInput = document.getElementById("userGeminiKey");
+      const promptEl = document.getElementById("aiPrompt");
+      const answerEl = document.getElementById("aiAnswer");
+      const btnEl = document.getElementById("aiBtn");
+
+      const apiKey = keyInput.value.trim() || sessionStorage.getItem("bela_gemini_key") || "";
+      const prompt = promptEl.value.trim();
+
+      if (!apiKey) {
+        answerEl.textContent = "እባክህ መጀመሪያ የራስህን Gemini API Key አስገባ።";
+        return;
+      }
+      if (!prompt) {
+        answerEl.textContent = "እባክህ ጥያቄ ጻፍ።";
+        return;
+      }
+
+      sessionStorage.setItem("bela_gemini_key", apiKey);
+      btnEl.disabled = true;
+      answerEl.textContent = "መልስ በማዘጋጀት ላይ...";
+
+      try {
+        const res = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          answerEl.textContent = "ስህተት፦ " + (data.error?.message || "መልስ ማግኘት አልተቻለም።");
+          return;
+        }
+        answerEl.textContent =
+          data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "መልስ አልተገኘም።";
+      } catch (e) {
+        answerEl.textContent = "የኔትወርክ ስህተት አጋጥሟል።";
+      } finally {
+        btnEl.disabled = false;
+      }
     };
 
     window.switchMode = function (mode) {
@@ -417,6 +542,8 @@
 
     window.logout = async function () {
       window.closeViewer();
+      window.clearAiBox();
+      sessionStorage.removeItem("bela_gemini_key");
       await signOut(auth);
     };
 
@@ -437,6 +564,8 @@
         document.getElementById("welcomeUser").textContent = "ሰላም " + (user.displayName || user.email);
       } else {
         window.closeViewer();
+        window.clearAiBox();
+        sessionStorage.removeItem("bela_gemini_key");
         document.getElementById("materials").style.display = "none";
         document.getElementById("authBox").style.display = "block";
       }
