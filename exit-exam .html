@@ -10,6 +10,6 @@ function show(){try{localStorage.setItem('ee_i',i)}catch(e){}$('n').textContent=
 D[i][1].forEach((c,j)=>{const b=document.createElement('button');b.textContent='ABCD'[j]+'. '+c;b.onclick=()=>answer(j);$('o').appendChild(b)});
 }
 function answer(j){clearInterval(clock);const k=D[i][2];[...$('o').children].forEach((b,x)=>{b.disabled=true;if(x==k)b.className='ok';else if(x==j)b.className='no'});if(j==k)score++;try{localStorage.setItem('ee_s',score);localStorage.setItem('ee_i',i+1)}catch(e){}
-$('e').textContent=(k<0?'⚠️ ':j==k?'✅ ትክክል። ':'❌ ተሳስቷል። ')+D[i][3];$('next').style.display='block'}
+$('e').textContent=(k<0?'⚠️ ':j==k?'✅ Correct። ':'❌ wrong። ')+D[i][3];$('next').style.display='block'}
 $('next').onclick=()=>{if(++i<D.length)show();else{document.querySelector('.box').innerHTML='<h2>ውጤት፦ '+score+' / '+D.filter(q=>q[2]>=0).length+'</h2><button onclick="localStorage.removeItem(&quot;ee_i&quot;);localStorage.removeItem(&quot;ee_s&quot;);location.reload()">እንደገና ጀምር</button>'}};show();
 </script></body></html>
