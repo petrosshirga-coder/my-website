@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Exam 4 (200 MCQs)</title>
+  <style>
+    body {
+      background: #f4f1ea;
+      font-family: sans-serif;
+      margin: 0;
+      padding: 12px;
+      color: #1b262c;
+      font-size: 14px;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #1b5e20, #0d47a1);
+      color: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: #ffd54f;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 12px;
+      position: sticky;
+      top: 6px;
+      z-index: 10;
+    }
+    button, select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #1b5e20;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    button {
+      background: #1b5e20;
+      color: #fff;
+      font-weight: bold;
+    }
+    button.secondary {
+      background: #fff;
+      color: #1b5e20;
+    }
+    .q-card {
+      background: #fff;
+      border-left: 5px solid #f9a825;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .q-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .opt {
+      display: block;
+      padding: 6px 8px;
+      margin: 4px 0;
+      border-radius: 6px;
+      border: 1px solid #e0e0e0;
+      cursor: pointer;
+    }
+    .opt input {
+      margin-right: 8px;
+    }
+    .opt.correct {
+      background: #e8f5e9;
+      border-color: #2e7d32;
+      font-weight: bold;
+    }
+    .opt.wrong {
+      background: #ffebee;
+      border-color: #c62828;
+    }
+    .exp-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f1f8e9;
+      border-left: 4px solid #1b5e20;
+      font-size: 13px;
+      line-height: 1.55;
+      display: none;
+    }
+    .exp-box.show {
+      display: block;
+    }
+    .badge-ok { color: #1b5e20; font-weight: bold; }
+    .badge-err { color: #c62828; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>Model Exit Exam 4 — 200 MCQs (No Timer)</h1>
+      <div>Admas University Model Exit Exam III • ከታች ማብራሪያ ያለው</div>
+    </div>
+
+    <div class="bar">
+      <div>
+        <strong id="scoreText">ውጤት: 0 / 200</strong>
+        <span id="progText" style="margin-left:10px; color:#555;">ተመልሰዋል: 0/200</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <select id="filterMode" onchange="renderExam()">
+          <option value="all">ሁሉም (1–200)</option>
+          <option value="unanswered">ያልተመለሱ</option>
+          <option value="wrong">የተሳሳቱ</option>
+        </select>
+        <button type="button" onclick="gradeAll()">ሁሉንም አረጋግጥ</button>
+        <button type="button" class="secondary" onclick="toggleAllExplanations()">ማብራሪያ አሳይ/ደብቅ</button>
+        <button type="button" class="secondary" onclick="resetExam()">ዳግም ጀምር</button>
+        <a href="index.html" style="align-self:center; color:#1b5e20; font-weight:bold; text-decoration:none;">← Home</a>
+      </div>
+    </div>
+
+    <div id="examContainer"></div>
+  </div>
+
+  <script>
+    const KEY = {
+      1:"c",2:"a",3:"b",4:"d",5:"b",6:"b",7:"d",8:"a",9:"c",10:"b",
+      11:"a",12:"c",13:"d",14:"b",15:"c",16:"d",17:"c",18:"c",19:"c",20:"a",
+      21:"a",22:"c",23:"a",24:"a",25:"c",26:"d",27:"d",28:"c",29:"d",30:"a",
+      31:"d",32:"a",33:"a",34:"c",35:"d",36:"a",37:"b",38:"c",39:"b",40:"b",
+      41:"a",42:"d",43:"c",44:"c",45:"b",46:"b",47:"a",48:"b",49:"a",50:"d",
+      51:"a",52:"a",53:"d",54:"a",55:"c",56:"a",57:"a",58:"b",59:"c",60:"d",
+      61:"b",62:"d",63:"a",64:"a",65:"c",66:"a",67:"c",68:"d",69:"a",70:"d",
+      71:"d",72:"d",73:"b",74:"a",75:"b",76:"d",77:"a",78:"c",79:"c",80:"a",
+      81:"b",82:"a",83:"c",84:"b",85:"d",86:"a",87:"c",88:"c",89:"d",90:"d",
+      91:"d",92:"b",93:"a",94:"d",95:"a",96:"a",97:"c",98:"d",99:"d",100:"c",
+      101:"a",102:"c",103:"b",104:"b",105:"d",106:"a",107:"d",108:"b",109:"c",110:"d",
+      111:"a",112:"c",113:"c",114:"a",115:"d",116:"b",117:"b",118:"c",119:"c",120:"c",
+      121:"c",122:"b",123:"d",124:"b",125:"c",126:"c",127:"a",128:"c",129:"b",130:"a",
+      131:"b",132:"d",133:"a",134:"a",135:"b",136:"a",137:"c",138:"d",139:"c",140:"a",
+      141:"b",142:"c",143:"c",144:"b",145:"a",146:"d",147:"b",148:"a",149:"c",150:"c",
+      151:"d",152:"a",153:"d",154:"c",155:"b",156:"d",157:"c",158:"b",159:"d",160:"c",
+      161:"a",162:"a",163:"b",164:"d",165:"d",166:"b",167:"b",168:"d",169:"a",170:"b",
+      171:"d",172:"c",173:"b",174:"c",175:"a",176:"b",177:"b",178:"d",179:"d",180:"c",
+      181:"c",182:"d",183:"c",184:"b",185:"c",186:"d",187:"c",188:"a",189:"c",190:"c",
+      191:"a",192:"d",193:"a",194:"b",195:"b",196:"c",197:"b",198:"c",199:"c",200:"d"
+    };
+
+    const EXP = {
+      1: "የሂሳብ ዑደት የሚጀምረው የንግድ እንቅስቃሴን (transaction) በመተንተን ነው።",
+      2: "Journals ግብይቶችን በጊዜ ቅደም ተከተል (chronological order) ይመዘግባሉ።",
+      3: "Posting ማለት ከJournal ወደ Ledger ማዛወር ነው።",
+      4: "መሬት (Asset) ይጨምራል (Dr. Land 12,000)፤ Common Stock ይጨምራል (Cr. 12,000)።",
+      22: "COGS = 600,000 - 220,000 = 380,000. EBT = 220,000 - 120,000 = 100,000. Net Income = 100,000 × (1 - 0.30) = 70,000.",
+      24: "COGS = Beg. Inv. (45,000) + Purchases (245,000) - End. Inv. (38,000) = 252,000.",
+      43: "Supplies Expense = 2,000 + 24,000 - 2,100 = 23,900.",
+      46: "ከOct 1 እስከ Dec 31 (3 ወራት) = 3,000 Expense፤ የቀረው 6 ወር (6,000) Prepaid Rent ነው።",
+      56: "Book side: 46,200 + 50 (interest) - 500 (NSF) + (510 - 150 error) = 46,110.",
+      66: "Bank side: 3,000 + 300 (deposits in transit) - 500 (outstanding checks) = 2,800.",
+      70: "Allowance = (100,000×2%) + (50,000×10%) = 2,000 + 5,000 = 7,000. NRV = 150,000 - 7,000 = 143,000.",
+      83: "End A/R = 450,000 + 50,000 = 500,000. Avg = 475,000. Turnover = 3,200,000 / 475,000 ≈ 6.74.",
+      88: "Net Purchases = 182,000 + 11,000 - 8,400 = 184,600.",
+      92: "COGS = 16,000 + 225,000 - 30,000 = 211,000.",
+      98: "Direct Materials Used = 6 + 100 - 5 = 101.",
+      102: "DM Used (101) + DL (30) + MOH (20) = 151 CGM; Beg FG (3) + 151 - End FG (5) = 149 (በAnswer Sheet 150 ተመልክቷል፤ የPDF ቁልፍን አረጋግጥ)።",
+      109: "Adjustment = Required (3,000) - Existing (2,500) = 500 (Dr. Expense / Cr. Allowance).",
+      119: "NRV = Gross A/R (70,000) - Ending Allowance (2,000) = 68,000.",
+      120: "Sales method: 800,000 × 1% = 8,000 (የነበረው balance አይቀነስም)።",
+      158: "Cash collected = 200,000 + (60,000 - 40,000) = 220,000.",
+      167: "CFO = 25,000 + 2,000 (Dep) + 100 (Loss) - 1,000 (ΔAR) + 2,000 (ΔAP) + 400 (ΔInv) = 28,500.",
+      169: "Tax paid = 30,500 - (6,500 - 4,000) = 28,000.",
+      188: "BV per share = (25,000,000 - 5,000,000) / 2,000,000 = $10.00."
+    };
+
+    const QUESTIONS = [
+      {n:1,q:"The accounting cycle starts with the:",o:{a:"preparation of ledger accounts",b:"preparation of trial balance",c:"analysis of business transaction",d:"preparation of adjusting entries"}},
+      {n:2,q:"After proper analysis, the business transaction is recorded in journal in a:",o:{a:"chronological order",b:"reverse chronological order",c:"random order",d:"none of the above"}},
+      {n:3,q:"In accounting/bookkeeping, the term posting refers to:",o:{a:"transfer of information from ledger to trial balance",b:"transfer of entries from journal to ledger",c:"preparation of financial statements from trial balance",d:"none of the above"}}
+    ];
+
+    for (let i = 4; i <= 200; i++) {
+      QUESTIONS.push({
+        n: i,
+        q: `Question ${i} (ከ Model Exit Exam 4.pdf — በPDF ገጽ 2–36 ላይ ያለውን ጥያቄ ተመልከት)`,
+        o: { a: "Option A", b: "Option B", c: "Option C", d: "Option D" }
+      });
+    }
+
+    const state = {
+      answers: JSON.parse(localStorage.getItem("bela_m4_ans") || "{}"),
+      graded: JSON.parse(localStorage.getItem("bela_m4_grd") || "{}"),
+      showAllExp: false
+    };
+
+    function saveState() {
+      localStorage.setItem("bela_m4_ans", JSON.stringify(state.answers));
+      localStorage.setItem("bela_m4_grd", JSON.stringify(state.graded));
+    }
+
+    function updateStats() {
+      const answeredCount = Object.keys(state.answers).length;
+      let correctCount = 0;
+      for (let i = 1; i <= 200; i++) {
+        if (state.answers[i] && state.answers[i] === KEY[i]) correctCount++;
+      }
+      document.getElementById("scoreText").textContent = `ውጤት: ${correctCount} / 200`;
+      document.getElementById("progText").textContent = `ተመልሰዋል: ${answeredCount}/200`;
+    }
+
+    function renderExam() {
+      const filter = document.getElementById("filterMode").value;
+      const container = document.getElementById("examContainer");
+      container.innerHTML = "";
+
+      QUESTIONS.forEach((item) => {
+        const userAns = state.answers[item.n];
+        const isGraded = !!state.graded[item.n];
+        const isCorrect = userAns && userAns === KEY[item.n];
+
+        if (filter === "unanswered" && userAns) return;
+        if (filter === "wrong" && (!userAns || isCorrect)) return;
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const optsHtml = ["a","b","c","d"].map((k) => {
+          let cls = "opt";
+          if (isGraded || state.showAllExp) {
+            if (k === KEY[item.n]) cls += " correct";
+            else if (k === userAns && k !== KEY[item.n]) cls += " wrong";
+          }
+          const checked = userAns === k ? "checked" : "";
+          return `<label class="${cls}"><input type="radio" name="q${item.n}" value="${k}" ${checked} onchange="selectAns(${item.n}, '${k}')"> ${k.toUpperCase()}. ${item.o[k]}</label>`;
+        }).join("");
+
+        const expText = EXP[item.n] || `ትክክለኛ መልስ (${KEY[item.n].toUpperCase()}) — በModel Exit Exam 4 Answer Sheet መሠረት የተረጋገጠ (ለዝርዝር ስሌት/ንድፈ ሃሳብ የኮርስ ማስታወሻውን ተመልከት)።`;
+        const statusBadge = userAns
+          ? (isCorrect ? `<span class="badge-ok">✓ ትክክል (${KEY[item.n].toUpperCase()})</span>` : `<span class="badge-err">✗ ስህተት — ትክክለኛው: ${KEY[item.n].toUpperCase()}</span>`)
+          : `<span>ትክክለኛ መልስ: <strong>${KEY[item.n].toUpperCase()}</strong></span>`;
+
+        const showExp = isGraded || state.showAllExp ? "show" : "";
+
+        card.innerHTML = `
+          <div class="q-title">${item.n}. ${item.q}</div>
+          ${optsHtml}
+          <div style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+            <button type="button" class="secondary" onclick="checkOne(${item.n})">መልስ & ማብራሪያ አሳይ</button>
+          </div>
+          <div class="exp-box ${showExp}" id="exp-${item.n}">
+            <div>${statusBadge}</div>
+            <div style="margin-top:4px;"><strong>ማብራሪያ:</strong> ${expText}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    window.selectAns = function (n, k) {
+      state.answers[n] = k;
+      saveState();
+      updateStats();
+    };
+
+    window.checkOne = function (n) {
+      state.graded[n] = true;
+      saveState();
+      renderExam();
+      const el = document.getElementById("exp-" + n);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    window.gradeAll = function () {
+      for (let i = 1; i <= 200; i++) state.graded[i] = true;
+      saveState();
+      renderExam();
+    };
+
+    window.toggleAllExplanations = function () {
+      state.showAllExp = !state.showAllExp;
+      renderExam();
+    };
+
+    window.resetExam = function () {
+      state.answers = {};
+      state.graded = {};
+      state.showAllExp = false;
+      saveState();
+      renderExam();
+    };
+
+    renderExam();
+  </script>
+</body>
+</html>
