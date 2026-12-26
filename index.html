@@ -261,8 +261,7 @@
     const user = auth.currentUser;
     if (!user || !code || code.includes("/")) return;
     try {
-      const batch = writeBatch(db);
-      batch.update(doc(db, "codes", code), { usedBy: user.uid });
+      const batch = writeBatch(db)
       batch.set(doc(db, "unlocks", user.uid, "courses", keys[i]), { code: code });
       await batch.commit();
       open.add(keys[i]);
