@@ -102,8 +102,15 @@
     btn.className = "item";
     btn.textContent = (i + 1) + ". " + course;
     btn.onclick = function () {
-      $("viewerTitle").textContent = btn.textContent;
-      $("pdfFrame").src = (i + 1) + ".pdf#toolbar=0";
+        btn.onclick = async function () {
+      const file = (i + 1) + ".pdf";
+      let found = false;
+      try {
+        found = (await fetch(file, { method: "HEAD", cache: "no-store" })).ok;
+      } catch (e) {}
+      $("viewerTitle").textContent = btn.textContent + (found ? "" : " — Coming soon");
+      $("pdfFrame").style.display = found ? "block" : "none";
+      $("pdfFrame").src = found ? file + "#toolbar=0" : "about:blank";
       $("viewerBox").style.display = "block";
       $("viewerBox").scrollIntoView({ behavior: "smooth" });
     };
