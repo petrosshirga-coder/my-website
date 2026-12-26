@@ -223,5 +223,49 @@
     if (user) $("welcomeUser").textContent = "ሰላም " + (user.displayName || user.email);
   });
 </script>
+ <script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp());
+  const db = getFirestore(getApp());
+  const courses = [2, 4, 6, 8, 13, 14, 15];
+  const items = [...document.querySelectorAll("#materials .item")].filter(el =>
+    el.getAttribute("href") === "model1.html" ||
+    (el.tagName === "BUTTON" && courses.includes(parseInt(el.textContent))));
+  const names = items.map(el => el.textContent);
+  let unlocked = false;
+
+  function paint() {
+    items.forEach((el, i) => el.textContent = names[i] + (unlocked ? "" : " 🔒"));
+  }
+  paint();
+
+  document.getElementById("materials").addEventListener("click", async function (e) {
+    const el = e.target.closest(".item");
+    if (unlocked || !items.includes(el)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const code = (prompt("Enter your unlock code") || "").trim();
+    if (!code || !auth.currentUser) return;
+    try {
+      await setDoc(doc(db, "unlocks", auth.currentUser.uid), { code: code });
+      unlocked = true;
+      paint();
+      alert("Unlocked! Tap it again.");
+    } catch (err) {
+      alert("Wrong code.");
+    }
+  }, true);
+
+  onAuthStateChanged(auth, async function (user) {
+    unlocked = false;
+    paint();
+    if (!user) return;
+    try { unlocked = (await getDoc(doc(db, "unlocks", user.uid))).exists(); } catch (err) {}
+    paint();
+  });
+</script>
 </body>
 </html>
