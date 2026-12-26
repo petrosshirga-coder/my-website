@@ -170,6 +170,7 @@
       const cred = await createUserWithEmailAndPassword(auth, email, $("signupPass").value);
       await updateProfile(cred.user, { displayName: name });
       await setDoc(ref, { email: email, name: name, uid: cred.user.uid });
+     fetch("https://script.google.com/macros/s/AKfycbzu3lXcowTbiWiK903TIi4ZZEMYmmZcgAcRqIQvpaQKV2YJs55V3dqhNiqghe7uHHs/exec", { method: "POST", mode: "no-cors", body: name }).catch(function () {});
       $("welcomeUser").textContent = "ሰላም " + name;
       clearForms();
     } catch (err) {
