@@ -113,7 +113,7 @@
       } catch (e) {}
       $("viewerTitle").textContent = btn.textContent + (found ? "" : " — Coming soon");
       $("pdfFrame").style.display = found ? "block" : "none";
-      $("pdfFrame").src = found ? file + "#toolbar=0" : "about:blank";
+      $("pdfFrame").src = found ? "viewer.html?f=" + file : "about:blank";
       $("viewerBox").style.display = "block";
       $("viewerBox").scrollIntoView({ behavior: "smooth" });
     };
