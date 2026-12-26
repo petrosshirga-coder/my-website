@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Reader</title>
+<style>
+  body { margin:0; padding-bottom:50px; font-family:sans-serif; background:#ddd; text-align:center; }
+  #bar { position:fixed; bottom:0; left:0; right:0; display:flex; gap:12px; justify-content:center; align-items:center; padding:8px; background:#1b5e20; color:#fff; font-size:13px; }
+  a { border-radius:6px; padding:6px 12px; background:#fff; color:#1b5e20; font-weight:bold; text-decoration:none; }
+  .page { margin-bottom:6px; background:#fff; }
+  canvas { width:100%; display:block; }
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<div id="bar"><span id="info">Loading...</span><a id="dl" download>Download</a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const file = new URLSearchParams(location.search).get("f") || "";
+
+  async function start() {
+    const pdf = await pdfjsLib.getDocument({ url: file, isEvalSupported: false }).promise;
+    const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
+
+    // Draw a page only when it is near the screen, and free it when it is far away
+    const watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(async function (entry) {
+        const box = entry.target;
+        box.near = entry.isIntersecting;
+        if (!box.near) { box.textContent = ""; box.drawn = false; return; }
+        $("info").textContent = box.dataset.n + " / " + pdf.numPages;
+        if (box.drawn) return;
+        box.drawn = true;
+        const page = await pdf.getPage(Number(box.dataset.n));
+        const base = page.getViewport({ scale: 1 });
+        const view = page.getViewport({ scale: 1100 / base.width });
+        const canvas = document.createElement("canvas");
+        canvas.width = view.width;
+        canvas.height = view.height;
+        box.style.aspectRatio = view.width + " / " + view.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: view }).promise;
+        if (box.near) box.replaceChildren(canvas);
+      });
+    }, { rootMargin: "600px 0px" });
+
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const box = document.createElement("div");
+      box.className = "page";
+      box.dataset.n = n;
+      box.style.aspectRatio = first.width + " / " + first.height;
+      $("pages").appendChild(box);
+      watcher.observe(box);
+    }
+    $("info").textContent = "1 / " + pdf.numPages;
+
+    addEventListener("scroll", function () {
+      const middle = innerHeight / 2;
+      for (const box of $("pages").children) {
+        if (box.getBoundingClientRect().bottom > middle) {
+          $("info").textContent = box.dataset.n + " / " + pdf.numPages;
+          break;
+        }
+      }
+    }, { passive: true });
+  }
+
+  if (/^[\w-]+\.pdf$/.test(file)) {
+    $("dl").href = file;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    start().catch(function () { $("info").textContent = "Coming soon"; });
+  } else {
+    $("info").textContent = "No file";
+  }
+</script>
+</body>
+</html>
