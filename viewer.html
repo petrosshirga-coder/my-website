@@ -10,9 +10,11 @@
   a { border-radius:6px; padding:6px 12px; background:#fff; color:#1b5e20; font-weight:bold; text-decoration:none; }
   .page { margin-bottom:6px; background:#fff; }
   canvas { width:100%; display:block; }
+  #percent { position:fixed; top:40%; left:0; right:0; font-size:42px; font-weight:bold; color:#1b5e20; }
 </style>
 </head>
 <body>
+<div id="percent">0%</div>
 <div id="pages"></div>
 <div id="bar"><span id="info">Loading...</span><a id="dl" download>Download</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -21,7 +23,16 @@
   const file = new URLSearchParams(location.search).get("f") || "";
 
   async function start() {
-    const pdf = await pdfjsLib.getDocument({ url: file, isEvalSupported: false }).promise;
+    const task = pdfjsLib.getDocument({ url: file, isEvalSupported: false });
+    task.onProgress = function (p) {
+      if (!p.total) return;
+      const pct = Math.min(99, Math.round(p.loaded / p.total * 100));
+      $("info").textContent = "Loading " + pct + "%";
+      $("percent").textContent = pct + "%";
+    };
+    const pdf = await task.promise;
+    $("percent").textContent = "100%";
+    setTimeout(function () { $("percent").remove(); }, 500);
     const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
 
     // Draw a page only when it is near the screen, and free it when it is far away
@@ -69,7 +80,7 @@
   if (/^[\w-]+\.pdf$/.test(file)) {
     $("dl").href = file;
     pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    start().catch(function () { $("info").textContent = "Coming soon"; });
+    start().catch(function () { $("info").textContent = "Coming soon"; $("percent").textContent = "Coming soon"; });
   } else {
     $("info").textContent = "No file";
   }
