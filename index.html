@@ -101,8 +101,7 @@
     btn.type = "button";
     btn.className = "item";
     btn.textContent = (i + 1) + ". " + course;
-    btn.onclick = function () {
-        btn.onclick = async function () {
+    btn.onclick = async function () {
       const file = (i + 1) + ".pdf";
       let found = false;
       try {
@@ -118,7 +117,7 @@
   });
 
   function closeViewer() {
-    $("pdfFrame").src = "";
+    $("pdfFrame").src = "about:blank";
     $("viewerBox").style.display = "none";
   }
 
