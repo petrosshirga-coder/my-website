@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Reader</title>
+<style>
+  body { margin:0; font-family:sans-serif; background:#ddd; text-align:center; }
+  #bar { position:sticky; top:0; display:flex; gap:4px; justify-content:center; align-items:center; padding:6px; background:#1b5e20; color:#fff; font-size:12px; }
+  button, a { border:0; border-radius:6px; padding:6px 9px; background:#fff; color:#1b5e20; font-size:12px; font-weight:bold; text-decoration:none; }
+  canvas { width:100%; display:block; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="prev">← Prev</button>
+  <span id="info">Loading...</span>
+  <button id="next">Next →</button>
+  <a id="dl" download>Download</a>
+</div>
+<canvas id="page"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const file = new URLSearchParams(location.search).get("f") || "";
+  let pdf, n = 1, busy = false;
+
+  async function show() {
+    busy = true;
+    const page = await pdf.getPage(n);
+    const base = page.getViewport({ scale: 1 });
+    const view = page.getViewport({ scale: 1200 / base.width });
+    $("page").width = view.width;
+    $("page").height = view.height;
+    await page.render({ canvasContext: $("page").getContext("2d"), viewport: view }).promise;
+    $("info").textContent = n + " / " + pdf.numPages;
+    busy = false;
+  }
+
+  function go(step) {
+    if (!pdf || busy || n + step < 1 || n + step > pdf.numPages) return;
+    n += step;
+    show();
+    scrollTo(0, 0);
+  }
+  $("prev").onclick = () => go(-1);
+  $("next").onclick = () => go(1);
+
+  if (/^[\w-]+\.pdf$/.test(file)) {
+    $("dl").href = file;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    pdfjsLib.getDocument({ url: file, isEvalSupported: false }).promise
+      .then(d => { pdf = d; show(); })
+      .catch(() => { $("info").textContent = "Coming soon"; });
+  } else {
+    $("info").textContent = "No file";
+  }
+</script>
+</body>
+</html>
